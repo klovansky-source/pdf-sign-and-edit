@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF sign and edit</title>
+<meta name="claude:search" content="A free PDF editor that runs in the browser: open a PDF, sign it with a drawn, typed or uploaded signature, place a fillable approved or rejected stamp, fill its form fields, add text, dates, checkmarks, highlights, drawings, shapes, comments and whiteout, rearrange, rotate, merge and delete pages, then save a new PDF. Files stay on the device. Similar to Adobe Acrobat's Fill and Sign and Edit PDF tools.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13242e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>@font-face{font-family:'Overpass';font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Overpass';font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Overpass';font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Dancing Script';font-weight:600;font-display:swap;src:url(fonts/dancing-script-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Great Vibes';font-weight:400;font-display:swap;src:url(fonts/great-vibes-latin-400-normal.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#13262f);--land2:light-dark(#eef3ea,#1a313c);
+--ink:light-dark(#13242e,#e9f1ee);--mute:light-dark(#4d5f68,#9fb4ba);--line:light-dark(#c9d6d2,#2a4552);
+--acc:#d6127e;--brown:light-dark(#a8551b,#e0965c);--sel:#d6127e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+claude-header,.hdr{display:flex;align-items:center;gap:2px;height:44px;padding:0 6px;background:var(--land);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none;--claude-height:36px;--claude-font-family:Overpass,system-ui,sans-serif}
+.brand{font-weight:800;font-size:15px;margin:0 10px 0 4px;white-space:nowrap;flex:none}
+.brand b{color:var(--acc)}
+.tb{display:inline-flex;align-items:center;gap:6px;height:36px;min-width:36px;padding:0 9px;border:0;border-radius:8px;background:none;font-size:14px;white-space:nowrap;flex:none}
+.tb:hover{background:var(--land2)}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.tb:disabled{opacity:.35;cursor:default}
+.tb.pri{background:var(--acc);color:#fff;font-weight:600}
+.tb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sp{flex:1 0 8px}
+.tools{display:flex;gap:2px;padding:4px 6px;background:var(--land);border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:thin}
+.tools .sep{width:1px;background:var(--line);margin:6px 4px;flex:none}
+.tools .tb{flex-direction:column;gap:0;height:50px;min-width:54px;font-size:11.5px;padding:3px 6px}
+.props{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--land2);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;font-size:14px;min-height:44px}
+.props[hidden]{display:none}
+.props>*{flex:none}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--land);box-shadow:0 0 0 1px var(--line);flex:none;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.props label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.props select,.props input[type=number]{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--land);padding:0 6px;font-size:16px}
+.props input[type=number]{width:64px}
+main{flex:1;display:flex;min-height:0;position:relative}
+#side{width:200px;flex:none;background:var(--land);border-right:1px solid var(--line);overflow-y:auto;padding:8px}
+#side[hidden]{display:none}
+#side h2{font-size:14px;margin:4px 2px 8px;font-weight:800}
+.sidebtns{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+.sidebtns .tb{justify-content:center;border:1px solid var(--line);font-size:13px;height:34px;padding:0 4px}
+.th{position:relative;margin:0 0 12px;padding:6px;border-radius:8px;border:2px solid transparent;text-align:center}
+.th.cur{border-color:var(--acc)}
+.th canvas{width:100%;height:auto;background:#fff;box-shadow:0 1px 4px #0003;display:block;cursor:pointer}
+.th .n{font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.th .acts{display:flex;justify-content:center;gap:0;margin-top:2px}
+.th .acts .tb{height:30px;min-width:30px;padding:0 4px}
+.th .acts .tb svg{width:16px;height:16px}
+#viewer{flex:1;overflow:auto;position:relative;padding:16px 8px 80px;-webkit-overflow-scrolling:touch}
+.pg{position:relative;margin:0 auto 16px;background:#fff;box-shadow:0 2px 10px #0003}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;inset:0;touch-action:pan-x pan-y}
+.ov.draw{touch-action:none;cursor:crosshair}
+.ov.place{cursor:copy}
+.it{position:absolute;touch-action:none}
+.it.sel{outline:1.5px dashed var(--sel);outline-offset:2px}
+.it svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.it img{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.it textarea{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:2px;background:transparent;resize:none;overflow:hidden;line-height:1.2;white-space:pre;outline:none}
+.it.text{min-width:20px}
+.it.text.sel textarea{background:#d6127e0d}
+.grip,.hdl{position:absolute;width:26px;height:26px;display:none;place-items:center;border-radius:50%;background:var(--sel);color:#fff;touch-action:none;z-index:3}
+.it.sel .grip,.it.sel .hdl{display:grid}
+.grip{left:-30px;top:-30px;cursor:move}
+.hdl{right:-15px;bottom:-15px;cursor:nwse-resize}
+.grip svg,.hdl svg{position:static;width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.note{width:24px;height:24px;border-radius:4px 4px 4px 0;background:#ffd23f;border:1px solid #a87d00;display:grid;place-items:center;cursor:pointer}
+.note svg{position:static;width:14px;height:14px;stroke:#5c4300;fill:none;stroke-width:2}
+.fld{position:absolute;border:0;background:#1d6cf422;font-size:12px;padding:0 2px;border-bottom:1.5px solid #1d6cf4;border-radius:2px}
+.fld:focus{background:#1d6cf433;outline:2px solid #1d6cf4}
+input.fld[type=checkbox],input.fld[type=radio]{margin:0;accent-color:#1d6cf4}
+textarea.fld{resize:none;line-height:1.2}
+.hit{position:absolute;background:#ffb30066;outline:2px solid #ff8a00;pointer-events:none;border-radius:2px}
+.hit.cur{background:#d6127e55;outline-color:var(--acc)}
+.dragbox{position:absolute;border:1.5px dashed var(--acc);background:#d6127e14;pointer-events:none}
+#welcome{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
+#welcome[hidden]{display:none}
+.drop{width:min(640px,100%);background:var(--land);border-radius:16px;padding:28px 24px;box-shadow:0 8px 30px #0002;text-align:center;border:2px dashed transparent}
+.drop.over{border-color:var(--acc)}
+.drop h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:4px 0 10px;font-weight:800}
+.drop p{color:var(--mute);margin:0 auto 18px;max-width:52ch}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+.ghost{display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:none;margin:12px 4px 0;font-size:15px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:22px 0 0;padding:0;list-style:none}
+.feat li{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--land2);color:var(--ink)}
+.priv{font-size:13px;color:var(--brown);margin-top:16px}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:50;padding:12px}
+.dlg[hidden]{display:none}
+.card{background:var(--land);border-radius:14px;width:min(560px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:18px;box-shadow:0 10px 40px #0005}
+.card h2{margin:0 0 12px;font-size:22px;font-weight:800;line-height:1.1}
+.tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 14px;font-weight:600;border-bottom:3px solid transparent;font-size:15px}
+.tabs button[aria-selected=true]{border-color:var(--acc)}
+#padWrap{position:relative;background:#fff;border-radius:10px;border:1px solid var(--line);touch-action:none}
+#pad{display:block;width:100%;height:200px;touch-action:none;cursor:crosshair}
+#padWrap .base{position:absolute;left:8%;right:8%;bottom:48px;border-bottom:1px solid #9bb;pointer-events:none}
+#padWrap .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#789;pointer-events:none}
+.typed{width:100%;height:50px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--land);font-size:18px}
+.fonts{display:grid;gap:8px;margin-top:10px}
+.fonts button{height:64px;border:2px solid var(--line);border-radius:10px;background:#fff;color:#13242e;font-size:32px;overflow:hidden;white-space:nowrap}
+.fonts button[aria-pressed=true]{border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.row .sp{flex:1}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.saved{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.saved button{height:70px;min-width:120px;max-width:200px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:4px;position:relative}
+.saved img{max-height:100%;max-width:100%}
+.colors{display:flex;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--mute)}
+.field{display:block;margin:8px 0}
+.field input,.field textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--land);font-size:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 16px;border-radius:10px;font-size:15px;z-index:60;max-width:calc(100vw - 24px);box-shadow:0 6px 20px #0004}
+#toast[hidden]{display:none}
+#zoombar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:2px;background:var(--land);border-radius:12px;box-shadow:0 4px 14px #0003;padding:3px;z-index:5}
+#zoombar[hidden]{display:none}
+#zoombar span{font-size:13px;min-width:66px;text-align:center}
+#search{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--land2);border-bottom:1px solid var(--line);flex:none}
+#search[hidden]{display:none}
+#search input{flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--land);font-size:16px;max-width:420px}
+#search span{font-size:13px;color:var(--mute);white-space:nowrap}
+#busy{position:fixed;inset:0;display:grid;place-items:center;background:#0004;z-index:70;color:#fff;font-weight:700}
+#busy[hidden]{display:none}
+.menu{position:fixed;z-index:40;background:var(--land);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0004;padding:6px;min-width:220px}
+.menu[hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;border:0;background:none;border-radius:8px;padding:0 12px;font-size:15px;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--land2)}
+.menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.menu .ok{color:#1b7f3b}.menu .no{color:#c8102e}
+#stampPrev{display:block;width:100%;max-width:440px;margin:0 auto 12px;background:#fff;border-radius:8px;box-shadow:0 1px 6px #0002}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.checks label{display:flex;align-items:center;gap:8px;min-height:40px}
+.checks input,.row input[type=checkbox]{width:20px;height:20px;accent-color:#c8102e}
+.field select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--land);font-size:16px;height:44px}
+@media(max-width:700px){#side{position:absolute;z-index:6;top:0;bottom:0;left:0;box-shadow:4px 0 16px #0003;width:170px}.brand span{display:none}.tb .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<claude-header class="hdr">
+  <div class="brand">PDF <b>sign</b><span> &amp; edit</span></div>
+  <button class="tb" id="bOpen" title="Open a PDF"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
+  <button class="tb" id="bUndo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tb" id="bRedo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="tb" id="bPages" title="Pages" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg><span class="lbl">Pages</span></button>
+  <button class="tb" id="bFind" title="Find text" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="lbl">Find</span></button>
+  <div class="sp"></div>
+  <button class="tb pri" id="bSave" title="Save the edited PDF" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Save<span class="lbl"> PDF</span></span></button>
+</claude-header>
+
+<div class="tools" id="tools" hidden></div>
+<div class="props" id="props" hidden></div>
+<div id="search" hidden>
+  <input id="q" type="search" placeholder="Find text in the PDF" aria-label="Find text">
+  <button class="tb" id="qPrev" title="Previous match"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button class="tb" id="qNext" title="Next match"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <span id="qInfo"></span>
+</div>
+
+<main>
+  <aside id="side" hidden>
+    <h2>Pages</h2>
+    <div class="sidebtns">
+      <button class="tb" id="bAddPdf" title="Add the pages of another PDF at the end">Merge PDF</button>
+      <button class="tb" id="bBlank" title="Insert a blank page after the current one">Blank page</button>
+      <button class="tb" id="bSelAll" title="Tick every page">Tick all</button>
+      <button class="tb" id="bDelSel" title="Delete the ticked pages">Delete ticked</button>
+    </div>
+    <div id="thumbs"></div>
+  </aside>
+  <div id="viewer" tabindex="-1"></div>
+  <div id="welcome">
+    <div class="drop" id="drop">
+      <h1>Sign and edit any PDF</h1>
+      <p>Open a PDF to sign it, stamp it approved or rejected, fill its form, add text, dates and checkmarks, highlight, draw, cover up and rearrange pages. Then save a new copy.</p>
+      <button class="big" id="bOpen2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>Open a PDF</button>
+      <div><button class="ghost" id="bSample">Try a sample ticket</button><button class="ghost" id="bResume" hidden>Resume last file</button></div>
+      <ul class="feat"><li>Sign</li><li>Initials</li><li>Approve and reject stamps</li><li>Fill forms</li><li>Text and dates</li><li>Checkmarks</li><li>Highlight</li><li>Pen and shapes</li><li>Whiteout</li><li>Edit text</li><li>Comments</li><li>Images</li><li>Rotate, reorder, delete</li><li>Merge and extract</li><li>Find</li></ul>
+      <div class="priv">Your files stay on this device. Nothing is uploaded.</div>
+      <div class="small" style="margin-top:6px">You can also drop a PDF anywhere on this page.</div>
+    </div>
+  </div>
+  <div id="zoombar" hidden>
+    <button class="tb" id="zOut" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span id="zInfo">100%</span>
+    <button class="tb" id="zIn" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button class="tb" id="zFit" title="Fit width"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</main>
+
+<input type="file" id="fOpen" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fMerge" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<input type="file" id="fSigImg" accept="image/png,image/jpeg,image/webp" hidden>
+
+<div class="dlg" id="dSig" hidden role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+  <div class="card">
+    <h2 id="sigTitle">Your signature</h2>
+    <div class="saved" id="sigSaved"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="draw" aria-selected="true">Draw</button>
+      <button role="tab" data-tab="type" aria-selected="false">Type</button>
+      <button role="tab" data-tab="upload" aria-selected="false">Upload</button>
+    </div>
+    <div data-pane="draw">
+      <div id="padWrap"><canvas id="pad"></canvas><div class="base"></div><div class="hint">Sign with your finger or mouse</div></div>
+      <div class="row"><div class="colors" id="padColors"></div><div class="sp"></div><button class="btn" id="padClear">Clear</button></div>
+    </div>
+    <div data-pane="type" hidden>
+      <input class="typed" id="typed" placeholder="Type your name" autocomplete="name" aria-label="Your name">
+      <div class="fonts" id="typedFonts"></div>
+    </div>
+    <div data-pane="upload" hidden>
+      <p class="small">Pick a photo or scan of your signature. White paper is made see-through.</p>
+      <button class="btn" id="sigPick">Choose image</button>
+      <div style="margin-top:10px;background:#fff;border-radius:10px;min-height:80px;display:grid;place-items:center"><img id="sigPrev" alt="" style="max-width:100%;max-height:160px" hidden></div>
+    </div>
+    <label class="row small"><input type="checkbox" id="sigRemember" checked> Remember on this device</label>
+    <div class="row"><div class="sp"></div><button class="btn" id="sigCancel">Cancel</button><button class="btn pri" id="sigOk">Place it</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dNote" hidden role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <div class="card">
+    <h2 id="noteTitle">Comment</h2>
+    <label class="field">Comment text<textarea id="noteText" rows="5"></textarea></label>
+    <div class="row"><button class="btn" id="noteDel">Delete</button><div class="sp"></div><button class="btn" id="noteCancel">Cancel</button><button class="btn pri" id="noteOk">Save comment</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dSave" hidden role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+  <div class="card">
+    <h2 id="saveTitle">Save the PDF</h2>
+    <label class="field">File name<input id="saveName" autocomplete="off"></label>
+    <label class="row"><input type="radio" name="saveWhich" value="all" checked> All pages</label>
+    <label class="row" style="margin-top:6px"><input type="radio" name="saveWhich" value="ticked"> Only the ticked pages (<span id="tickCount">0</span>), to split or extract</label>
+    <p class="small">Form fields and every mark are written into the pages. Comments stay as comments.</p>
+    <div class="row"><div class="sp"></div><button class="btn" id="saveCancel">Cancel</button><button class="btn pri" id="saveOk">Save</button></div>
+    <p class="small" id="saveMsg" role="status"></p>
+  </div>
+</div>
+
+<div class="dlg" id="dPw" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <div class="card">
+    <h2 id="pwTitle">This PDF has a password</h2>
+    <form id="pwForm"><label class="field">Password<input type="password" id="pw" autocomplete="off"></label>
+    <div class="row"><div class="sp"></div><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn pri">Open</button></div></form>
+  </div>
+</div>
+
+<div class="menu" id="signMenu" hidden role="menu" aria-label="Sign">
+  <button role="menuitem" data-m="sig"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-9 6-9s0 8 2 8 2-4 4-4 1 3 3 3"/><path d="M3 21h18"/></svg>Signature</button>
+  <button role="menuitem" data-m="approve" class="ok"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Approve stamp</button>
+  <button role="menuitem" data-m="reject" class="no"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/></svg>Reject stamp</button>
+</div>
+
+<div class="dlg" id="dStamp" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="card">
+    <h2 id="stTitle">Approval stamp</h2>
+    <canvas id="stampPrev" width="864" height="636" aria-label="Stamp preview"></canvas>
+    <div class="grid2">
+      <label class="field">Company name on the stamp<input id="stCo" autocomplete="organization"></label>
+      <label class="field"><span id="stWhoL">Approver name</span><input id="stWho" autocomplete="name"></label>
+      <label class="field" id="stPoW">Company PO #<input id="stPo" autocapitalize="characters" spellcheck="false"></label>
+      <label class="field"><span id="stDateL">Date approved</span><input id="stDate" type="date"></label>
+    </div>
+    <div class="checks" id="stChecks"><label><input type="checkbox" id="stB0"> Billable</label><label><input type="checkbox" id="stB1"> Non-Billable</label><label><input type="checkbox" id="stB2"> Overhead (SG&amp;A)</label></div>
+    <label class="field" id="stNoteW" hidden>Reason or note<textarea id="stNote" rows="3" maxlength="400"></textarea></label>
+    <label class="row small" id="stNoteCW" hidden><input type="checkbox" id="stNoteC" checked> Also add the note as a comment on the page</label>
+    <div class="grid2">
+      <label class="field">Signature<select id="stSigHow"><option value="type">Type my name</option><option value="saved">Use my saved signature</option></select></label>
+      <label class="field" id="stSigTW">Name to sign with<input id="stSig" spellcheck="false" autocomplete="name" style="font-family:'Dancing Script',cursive;font-size:20px"></label>
+    </div>
+    <label class="field" id="stAckW">Line under the signature<input id="stAck"></label>
+    <div class="row" id="stImpW"><button class="btn" type="button" id="stImp">Import stamp picture</button><button class="btn" type="button" id="stImpClr" hidden>Remove my stamp picture</button><span class="small" id="stImpInfo">Import a picture of your own approval stamp. Its fields should sit where these do. It stays on this device only and is never part of the app.</span></div>
+    <label class="row small" id="stImpFW" hidden><input type="checkbox" id="stImpF" checked> Write the details onto my picture (turn off if your stamp is laid out differently)</label>
+    <input type="file" id="fStampImg" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="row"><button class="btn" type="button" id="stReset">Clear fields</button><div class="sp"></div><button class="btn" type="button" id="stCancel">Cancel</button><button class="btn pri" type="button" id="stOk">Place stamp</button></div>
+  </div>
+</div>
+
+<div id="toast" hidden role="status"></div>
+<div id="busy" hidden>Working…</div>
+
+<script src="pdf.min.js"></script>
+<script src="pdf-lib.min.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
+  navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
